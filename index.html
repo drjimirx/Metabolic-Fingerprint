@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Apple Health Style Radar</title>
+
+<style>
+:root{
+  --bg:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.88),
+      rgba(248,248,248,0.78)
+    );
+
+  --card:
+    rgba(255,255,255,0.56);
+
+  --border:
+    rgba(255,255,255,0.72);
+
+  --text-primary:#111111;
+  --text-secondary:#8E8E93;
+
+  --shadow:
+    0 1px 2px rgba(0,0,0,0.04),
+    0 12px 40px rgba(0,0,0,0.06);
+
+  --radius:32px;
+}
+
+@media (prefers-color-scheme:dark){
+
+  :root{
+
+    --bg:
+      linear-gradient(
+        180deg,
+        rgba(28,28,30,0.92),
+        rgba(18,18,20,0.88)
+      );
+
+    --card:
+      rgba(255,255,255,0.04);
+
+    --border:
+      rgba(255,255,255,0.05);
+
+    --text-primary:#F5F5F7;
+    --text-secondary:#98989D;
+
+    --shadow:
+      0 10px 40px rgba(0,0,0,0.45);
+  }
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  padding:40px;
+
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(52,199,89,0.08),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(90,200,250,0.06),
+      transparent 25%
+    ),
+    #F2F2F7;
+
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Display",
+    Inter,
+    sans-serif;
+}
+
+@media (prefers-color-scheme:dark){
+
+  body{
+    background:#000;
+  }
+}
+
+.radar-wrap{
+
+  width:100%;
+  max-width:1100px;
+
+  margin:auto;
+
+  padding:32px;
+
+  border-radius:var(--radius);
+
+  background:var(--bg);
+
+  border:1px solid var(--border);
+
+  backdrop-filter:blur(30px);
+  -webkit-backdrop-filter:blur(30px);
+
+  box-shadow:var(--shadow);
+}
+
+.header{
+  margin-bottom:28px;
+}
+
+.title{
+  font-size:1.8rem;
+  font-weight:700;
+  letter-spacing:-0.04em;
+  color:var(--text-primary);
+}
+
+.subtitle{
+  margin-top:8px;
+
+  font-size:0.96rem;
+  line-height:1.5;
+
+  color:var(--text-secondary);
+
+  max-width:700px;
+}
+
+.radar-grid{
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:32px;
+  align-items:start;
+}
+
+.chart-shell{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+canvas{
+  max-width:100%;
+}
+
+.radar-legend{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.legend-card{
+
+  padding:16px;
+
+  border-radius:24px;
+
+  background:var(--card);
+
+  border:1px solid var(--border);
+
+  transition:
+    transform .2s ease,
+    background .2s ease;
+}
+
+.legend-card:hover{
+  transform:scale(1.015);
+}
+
+.leg-row{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+}
+
+.leg-dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  margin-top:6px;
+  flex-shrink:0;
+}
+
+.leg-label{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+
+  font-size:0.96rem;
+  font-weight:600;
+
+  color:var(--text-primary);
+}
+
+.leg-sub{
+  margin-top:4px;
+
+  font-size:0.84rem;
+
+  color:var(--text-secondary);
+}
+
+.score-badge{
+
+  padding:4px 10px;
+
+  border-radius:999px;
+
+  font-size:0.74rem;
+  font-weight:700;
+
+  letter-spacing:0.02em;
+}
+
+.sliders{
+  margin-top:18px;
+  padding-top:20px;
+
+  border-top:
+    1px solid rgba(120,120,128,0.12);
+}
+
+.slider-head{
+
+  margin-bottom:18px;
+
+  font-size:0.75rem;
+  font-weight:700;
+
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+
+  color:var(--text-secondary);
+}
+
+.slider-row{
+  margin-bottom:18px;
+}
+
+.slider-top{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:8px;
+}
+
+.slider-label{
+  font-size:0.9rem;
+  font-weight:500;
+  color:var(--text-primary);
+}
+
+.slider-value{
+  font-size:0.85rem;
+  font-weight:700;
+  color:var(--text-secondary);
+}
+
+input[type=range]{
+
+  width:100%;
+
+  appearance:none;
+
+  height:4px;
+
+  border-radius:999px;
+
+  background:
+    rgba(120,120,128,0.16);
+
+  outline:none;
+}
+
+input[type=range]::-webkit-slider-thumb{
+
+  appearance:none;
+
+  width:22px;
+  height:22px;
+
+  border-radius:50%;
+
+  background:white;
+
+  border:none;
+
+  cursor:pointer;
+
+  box-shadow:
+    0 1px 3px rgba(0,0,0,0.12),
+    0 4px 12px rgba(0,0,0,0.08);
+}
+
+.footer-note{
+
+  margin-top:18px;
+
+  font-size:0.82rem;
+  line-height:1.7;
+
+  color:var(--text-secondary);
+}
+
+@media (max-width:920px){
+
+  body{
+    padding:18px;
+  }
+
+  .radar-grid{
+    grid-template-columns:1fr;
+  }
+
+  .chart-shell{
+    margin-bottom:10px;
+  }
+
+  .radar-wrap{
+    padding:22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="radar-wrap">
+
+  <div class="header">
+    <div class="title">
+      Metabolic Fingerprint
+    </div>
+
+    <div class="subtitle">
+      Multi-dimensional health profile benchmarked against demographic peer distributions.
+    </div>
+  </div>
+
+  <div class="radar-grid">
+
+    <div class="chart-shell">
+      <canvas id="rc" width="340" height="340"></canvas>
+    </div>
+
+    <div class="radar-legend">
+
+      <div id="legend-items"></div>
+
+      <div class="sliders">
+
+        <div class="slider-head">
+          Interactive Simulation
+        </div>
+
+        <div id="slider-items"></div>
+
+      </div>
+
+      <div class="footer-note">
+        Scores are percentile-normalised against demographic peer groups.
+        Higher values indicate more favourable outcomes relative to peers.
+        No single metric defines overall health quality.
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const AXES = [
+
+  {
+    key:"bmi",
+    label:"BMI",
+    sub:"Adjusted index",
+    color:"#34C759",
+    val:62
+  },
+
+  {
+    key:"rfm",
+    label:"Body Fat",
+    sub:"RFM estimate",
+    color:"#5AC8FA",
+    val:55
+  },
+
+  {
+    key:"bmr",
+    label:"Metabolic",
+    sub:"Energy rate",
+    color:"#FF9F0A",
+    val:78
+  },
+
+  {
+    key:"eoss",
+    label:"Clinical Risk",
+    sub:"EOSS aligned",
+    color:"#FF453A",
+    val:85
+  },
+
+  {
+    key:"mutrisk",
+    label:"Nutrition",
+    sub:"MUST inspired",
+    color:"#64D2FF",
+    val:90
+  },
+
+  {
+    key:"comp",
+    label:"Composite",
+    sub:"Weighted score",
+    color:"#BF5AF2",
+    val:72
+  },
+];
+
+const canvas = document.getElementById("rc");
+const ctx = canvas.getContext("2d");
+
+const W = 340;
+const H = 340;
+
+const CX = W/2;
+const CY = H/2;
+
+const R = 118;
+const N = AXES.length;
+
+function poly(vals, scale=1){
+
+  return vals.map((v,i)=>{
+
+    const a =
+      (Math.PI*2*i/N)
+      - Math.PI/2;
+
+    const r =
+      (v/100)*R*scale;
+
+    return [
+      CX + r*Math.cos(a),
+      CY + r*Math.sin(a)
+    ];
+  });
+}
+
+function draw(){
+
+  const dark =
+    matchMedia("(prefers-color-scheme:dark)")
+    .matches;
+
+  const gridColor =
+    dark
+      ? "rgba(255,255,255,0.08)"
+      : "rgba(0,0,0,0.06)";
+
+  const labelColor =
+    dark
+      ? "#A1A1A6"
+      : "#8E8E93";
+
+  ctx.clearRect(0,0,W,H);
+
+  // GRID RINGS
+
+  [0.2,0.4,0.6,0.8,1].forEach(scale=>{
+
+    const pts =
+      poly(Array(N).fill(100), scale);
+
+    ctx.beginPath();
+
+    pts.forEach((p,i)=>{
+      i
+        ? ctx.lineTo(...p)
+        : ctx.moveTo(...p);
+    });
+
+    ctx.closePath();
+
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+
+    ctx.stroke();
+  });
+
+  // SPOKES
+
+  for(let i=0;i<N;i++){
+
+    const a =
+      (Math.PI*2*i/N)
+      - Math.PI/2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(CX,CY);
+
+    ctx.lineTo(
+      CX + R*Math.cos(a),
+      CY + R*Math.sin(a)
+    );
+
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+
+    ctx.stroke();
+  }
+
+  // POLYGON
+
+  const vals =
+    AXES.map(a=>a.val);
+
+  const pts =
+    poly(vals);
+
+  const gradient =
+    ctx.createLinearGradient(
+      0,0,W,H
+    );
+
+  gradient.addColorStop(
+    0,
+    "rgba(52,199,89,0.22)"
+  );
+
+  gradient.addColorStop(
+    1,
+    "rgba(90,200,250,0.08)"
+  );
+
+  ctx.beginPath();
+
+  pts.forEach((p,i)=>{
+    i
+      ? ctx.lineTo(...p)
+      : ctx.moveTo(...p);
+  });
+
+  ctx.closePath();
+
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  ctx.strokeStyle =
+    "rgba(52,199,89,0.9)";
+
+  ctx.lineWidth = 2;
+
+  ctx.stroke();
+
+  // DOTS
+
+  pts.forEach((p,i)=>{
+
+    ctx.beginPath();
+
+    ctx.arc(...p,5,0,Math.PI*2);
+
+    ctx.fillStyle =
+      AXES[i].color;
+
+    ctx.fill();
+  });
+
+  // LABELS
+
+  ctx.font =
+    "600 11px -apple-system";
+
+  ctx.fillStyle =
+    labelColor;
+
+  ctx.textAlign =
+    "center";
+
+  for(let i=0;i<N;i++){
+
+    const a =
+      (Math.PI*2*i/N)
+      - Math.PI/2;
+
+    const lx =
+      CX + (R+34)*Math.cos(a);
+
+    const ly =
+      CY + (R+34)*Math.sin(a);
+
+    ctx.fillText(
+      AXES[i].label,
+      lx,
+      ly
+    );
+  }
+}
+
+function buildLegend(){
+
+  const el =
+    document.getElementById(
+      "legend-items"
+    );
+
+  el.innerHTML =
+    AXES.map(ax=>`
+
+      <div class="legend-card">
+
+        <div class="leg-row">
+
+          <div
+            class="leg-dot"
+            style="
+              background:${ax.color}
+            ">
+          </div>
+
+          <div>
+
+            <div class="leg-label">
+
+              ${ax.label}
+
+              <span
+                class="score-badge"
+                style="
+                  background:${ax.color}20;
+                  color:${ax.color};
+                "
+              >
+                ${ax.val}
+              </span>
+
+            </div>
+
+            <div class="leg-sub">
+              ${ax.sub}
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    `).join("");
+}
+
+function buildSliders(){
+
+  const el =
+    document.getElementById(
+      "slider-items"
+    );
+
+  el.innerHTML =
+    AXES.map((ax,i)=>`
+
+      <div class="slider-row">
+
+        <div class="slider-top">
+
+          <div class="slider-label">
+            ${ax.label}
+          </div>
+
+          <div
+            class="slider-value"
+            id="sv${i}"
+          >
+            ${ax.val}
+          </div>
+
+        </div>
+
+        <input
+          type="range"
+          min="5"
+          max="100"
+          value="${ax.val}"
+          oninput="
+            updateAxis(${i},this.value)
+          "
+        />
+
+      </div>
+
+    `).join("");
+}
+
+function updateAxis(i,v){
+
+  AXES[i].val = +v;
+
+  document.getElementById(
+    "sv"+i
+  ).textContent = v;
+
+  buildLegend();
+
+  draw();
+}
+
+buildLegend();
+buildSliders();
+draw();
+
+matchMedia(
+  "(prefers-color-scheme:dark)"
+).addEventListener(
+  "change",
+  draw
+);
+</script>
+
+</body>
+</html>
